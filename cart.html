@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Litli | السلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Almarai:wght@300;400;700;800&family=Noto+Kufi+Arabic:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="litli-ui.css">
+<script src="litli-core.js"></script>
+<script src="litli-chrome.js"></script>
+</head>
+<body>
+<div id="litli-header"></div>
+<main class="wrap" id="app"></main>
+<footer class="lf" id="litli-footer"></footer>
+
+<script>
+LitliChrome.mount();
+var L = Litli.L, M = Litli.money, app = document.getElementById('app');
+var tab = new URLSearchParams(location.search).get('tab') === 'wish' ? 'wish' : 'bag';
+function nm(o){ return Litli.getLang()==='en' ? o.en : o.ar; }
+
+function render(){
+  var cart = Litli.getCart(), wish = Litli.getWish();
+  var h = '<div class="crumb"><a href="index.html">'+L('الرئيسية','Home')+'</a><span>/</span><span>'+(tab==='wish'?L('المفضلة','Wishlist'):L('السلة','Bag'))+'</span></div>';
+  h += '<div class="tabs"><button class="'+(tab==='bag'?'on':'')+'" onclick="go(\'bag\')">'+L('السلة','Bag')+' ('+Litli.cartCount()+')</button>'+
+       '<button class="'+(tab==='wish'?'on':'')+'" onclick="go(\'wish\')">'+L('المفضلة','Wishlist')+' ('+wish.length+')</button></div>';
+  h += tab==='bag' ? bagView(cart) : wishView(wish);
+  app.innerHTML = h; Litli.updateBadges(); Litli.footer();
+}
+function go(t){ tab=t; history.replaceState(null,'','cart.html'+(t==='wish'?'?tab=wish':'')); render(); }
+
+function bagView(cart){
+  if(!cart.length) return '<div class="card empty"><h2>'+L('السلة فاضية','Your bag is empty')+'</h2><p>'+L('ابدئي بإضافة منتجات من المتجر.','Start by adding something from the shop.')+'</p><a class="btn auto" href="shop.html?cat=all">'+L('تسوّقي الآن','Shop now')+'</a></div>';
+  var t = Litli.totals(cart), left = Math.max(0, Litli.FREE_SHIP_FROM - t.sub), pct = Math.min(100, Math.round(t.sub/Litli.FREE_SHIP_FROM*100));
+  var items = cart.map(function(i,ix){
+    return '<div class="line-item"><a class="thumb" href="product.html?id='+i.id+'"><svg class="icon"><use href="#'+i.icon+'"/></svg></a>'+
+      '<div><a class="li-name" href="product.html?id='+i.id+'">'+nm(i)+'</a>'+(i.variant?'<div class="li-meta">'+i.variant+'</div>':'')+
+      '<div class="qty"><button onclick="chg('+ix+',-1)" aria-label="-">−</button><span>'+i.qty+'</span><button onclick="chg('+ix+',1)" aria-label="+">+</button></div>'+
+      '<a class="rm" href="#" onclick="rmv('+ix+');return false">'+L('إزالة','Remove')+'</a></div>'+
+      '<div class="li-price">'+M(i.price*i.qty)+'</div></div>';
+  }).join('');
+  var side = '<div class="card"><h3 style="margin-bottom:10px;font-size:17px">'+L('ملخص الطلب','Order summary')+'</h3>'+
+    '<div class="sum-row"><span>'+L('المجموع','Subtotal')+'</span><span>'+M(t.sub)+'</span></div>'+
+    '<div class="sum-row"><span>'+L('الشحن','Shipping')+'</span><span>'+(t.ship? M(t.ship) : L('مجاني','Free'))+'</span></div>'+
+    '<div class="sum-row total"><span>'+L('الإجمالي','Total')+'</span><span>'+M(t.total)+'</span></div>'+
+    '<div class="note">'+L('الأسعار شاملة ضريبة القيمة المضافة ١٥٪ (تجريبي).','Prices include 15% VAT (demo).')+'</div>'+
+    '<div style="margin:14px 0 4px;font-size:12.5px;color:var(--brown)">'+(left? L('أضيفي ','Add ')+M(left)+L(' للحصول على شحن مجاني',' more for free shipping') : L('حصلتِ على شحن مجاني ✓','You have free shipping ✓'))+'</div>'+
+    '<div class="free-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<a class="btn" style="margin-top:16px" href="checkout.html">'+L('إتمام الطلب','Checkout')+'</a>'+
+    '<a class="btn ghost" style="margin-top:10px" href="shop.html?cat=all">'+L('متابعة التسوّق','Continue shopping')+'</a>'+
+    (cart.some(function(i){return Litli.byId(i.id)&&0;})?'':'')+
+    '<div class="note" style="margin-top:12px">'+L('قد تصل المنتجات في شحنات منفصلة حسب المورّد، وسيظهر لكِ ذلك قبل التأكيد.','Items may arrive in separate parcels depending on the supplier; you will see this before confirming.')+'</div></div>';
+  return '<h1 class="pt">'+L('السلة','Your bag')+'</h1><p class="sub">'+Litli.cartCount()+L(' منتج',' items')+'</p><div class="cols"><div class="card">'+items+'</div>'+side+'</div>';
+}
+
+function wishView(w){
+  if(!w.length) return '<div class="card empty"><h2>'+L('المفضلة فاضية','Your wishlist is empty')+'</h2><p>'+L('اضغطي على القلب في صفحة أي منتج لحفظه هنا.','Tap the heart on any product to save it here.')+'</p><a class="btn auto" href="shop.html?cat=all">'+L('تصفّحي المتجر','Browse the shop')+'</a></div>';
+  var cards = w.map(function(id){ var p=Litli.byId(id); if(!p) return '';
+    return '<div class="pcard"><a class="pm" href="product.html?id='+p.id+'"><svg class="icon"><use href="#'+p.icon+'"/></svg></a><div class="pi"><a class="pn" href="product.html?id='+p.id+'">'+nm(p)+'</a><div class="pp">'+M(p.price)+'</div>'+
+      '<button class="btn" style="padding:9px;font-size:13px;margin-top:10px" onclick="toBag('+p.id+')">'+L('أضيفي للسلة','Add to bag')+'</button>'+
+      '<a class="rm" href="#" onclick="unwish('+p.id+');return false">'+L('إزالة','Remove')+'</a></div></div>'; }).join('');
+  return '<h1 class="pt">'+L('المفضلة','Wishlist')+'</h1><p class="sub">'+w.length+L(' منتج محفوظ',' saved items')+'</p><div class="grid4">'+cards+'</div>';
+}
+function chg(ix,d){ var c=Litli.getCart(); c[ix].qty=Math.max(1,c[ix].qty+d); Litli.setCart(c); render(); }
+function rmv(ix){ var c=Litli.getCart(); c.splice(ix,1); Litli.setCart(c); render(); }
+function toBag(id){ Litli.addToCart(id,1); Litli.toast(L('أُضيف للسلة','Added to bag')); render(); }
+function unwish(id){ Litli.toggleWish(id); render(); }
+render();
+</script>
+
+</body>
+</html>

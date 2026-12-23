@@ -87,11 +87,29 @@
     .grid{grid-template-columns:repeat(2,1fr);}
     .cat-hero{flex-direction:column;align-items:flex-start;}
   }
+
+  .nav-icon-btn{position:relative;}
+  .badge{position:absolute;top:-2px;inset-inline-start:-2px;background:var(--ink);color:#fff;font-size:9.5px;font-weight:700;border-radius:50%;width:16px;height:16px;display:none;align-items:center;justify-content:center;}
+  .toolbar{max-width:1240px;margin:0 auto;padding:6px 24px 0;display:flex;flex-direction:column;gap:14px;}
+  .search-box{position:relative;max-width:420px;}
+  .search-box input{width:100%;padding:12px 18px;border:1px solid rgba(25,28,27,.16);border-radius:100px;font-size:14.5px;font-family:inherit;background:var(--white);color:var(--ink);outline:none;}
+  .search-box input:focus{border-color:var(--olive);}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .chip{white-space:nowrap;padding:8px 18px;border-radius:100px;border:1px solid var(--line);background:var(--white);font-size:13px;color:var(--brown);transition:all .2s;}
+  .chip:hover{border-color:var(--olive);color:var(--ink);} .chip.on{background:var(--olive);border-color:var(--olive);color:#fff;}
+  .count{font-size:12.5px;color:var(--brown);}
+footer.lf{background:var(--cream);margin-top:30px;padding:36px 22px 22px;}
+.lf-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+@media(max-width:700px){.lf-grid{grid-template-columns:repeat(2,1fr);}}
+.lf-grid h5{font-size:13px;margin-bottom:10px;font-weight:700;} .lf-grid a{display:block;font-size:13.5px;color:var(--brown);padding:3px 0;} .lf-grid a:hover{color:var(--clay);}
+.lf-bot{max-width:1100px;margin:22px auto 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--brown);text-align:center;}
+
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.6-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.6 11c-2.1 4.4-9.6 9-9.6 9z"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></symbol>
   <symbol id="i-pump" viewBox="0 0 24 24"><path d="M9 3h6v5H9z"/><path d="M12 8v6"/><ellipse cx="12" cy="17" rx="5" ry="4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
@@ -120,7 +138,8 @@
       </svg>
     </a>
     <div class="nav-actions">
-      <button class="nav-icon-btn glass"><svg class="icon"><use href="#i-cart"/></svg></button>
+      <a class="nav-icon-btn glass" href="cart.html?tab=wish" aria-label="Wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="badge" data-wish-badge>0</span></a>
+      <a class="nav-icon-btn glass" href="cart.html" aria-label="Bag"><svg class="icon"><use href="#i-cart"/></svg><span class="badge" data-cart-badge>0</span></a>
       <button class="lang-switch glass" id="langSwitch"><span data-lang-opt="ar" class="active">AR</span>/<span data-lang-opt="en">EN</span></button>
     </div>
   </div>
@@ -140,6 +159,8 @@
   </div>
 </div>
 
+<div class="toolbar"><div class="search-box"><input id="q" type="search" autocomplete="off"></div><div class="chips" id="chips"></div><div class="count" id="count"></div></div>
+
 <section class="section">
   <div class="grid" id="productGrid"></div>
   <div class="empty-state" id="emptyState" style="display:none">
@@ -149,18 +170,18 @@
   </div>
 </section>
 
-<footer>
-  <span data-i18n="footer.rights">© ٢٠٢٦ Litli. جميع الحقوق محفوظة.</span>
-</footer>
+<footer class="lf" id="litli-footer"></footer>
 
+<script src="litli-core.js"></script>
 <script>
 const dict = {
   ar:{
     "crumb.home":"الرئيسية",
     "empty.title":"هذا القسم قيد التجهيز","empty.sub":"نشتغل على إضافة منتجات لهذا القسم قريباً.","empty.cta":"رجوع للرئيسية",
     "footer.rights":"© ٢٠٢٦ Litli. جميع الحقوق محفوظة.",
-    "add":"أضيفي",
+    "add":"أضيفي","search":"ابحثي عن منتج…","results":"منتج","noresult":"ما لقينا منتج بهذا الاسم",
     cats:{
+      all:{name:"المجموعة كاملة", sub:"كل ما اخترناه لكِ", icon:"i-bag"},
       feeding:{name:"الرضاعة والأكل", sub:"أدوات ذكية لتسهيل كل وجبة", icon:"i-pump"},
       sleep:{name:"النوم", sub:"لحظات هدوء لك ولصغيرك", icon:"i-moon"},
       onthego:{name:"الخروج والتنقل", sub:"كل ما تحتاجينه خارج البيت", icon:"i-bag"},
@@ -174,8 +195,9 @@ const dict = {
     "crumb.home":"Home",
     "empty.title":"This category is coming soon","empty.sub":"We're adding products here shortly.","empty.cta":"Back to home",
     "footer.rights":"© 2026 Litli. All rights reserved.",
-    "add":"Add",
+    "add":"Add","search":"Search products…","results":"products","noresult":"No product matches your search",
     cats:{
+      all:{name:"The full collection", sub:"Everything we picked for you", icon:"i-bag"},
       feeding:{name:"Feeding", sub:"Smart tools for every meal", icon:"i-pump"},
       sleep:{name:"Sleep", sub:"Calm moments for you and baby", icon:"i-moon"},
       onthego:{name:"On the Go", sub:"Everything you need out and about", icon:"i-bag"},
@@ -186,16 +208,9 @@ const dict = {
     }
   }
 };
-let currentLang = 'ar';
+let currentLang = Litli.getLang();
 
-const products = [
-  {id:1, need:"feeding", icon:"i-pump", price:429, old:520, tag:{ar:"الأكثر مبيعاً",en:"Bestseller"}, ar:"شفاط الحليب الذكي", en:"Smart Breast Pump", arCat:"أدوات الرضاعة", enCat:"Feeding"},
-  {id:2, need:"feeding", icon:"i-bottle", price:139, old:null, tag:null, ar:"علب حفظ الحليب", en:"Milk Storage Set", arCat:"تنظيم وحفظ", enCat:"Storage"},
-  {id:3, need:"sleep", icon:"i-pacifier", price:39, old:49, tag:{ar:"عرض",en:"Offer"}, ar:"مصاصة تهدئة للنوم", en:"Sleep Soother", arCat:"نوم هانئ", enCat:"Sleep"},
-  {id:4, need:"onthego", icon:"i-bag", price:349, old:399, tag:{ar:"جديد",en:"New"}, ar:"شنطة التنقل العصرية", en:"Diaper Bag", arCat:"التنقّل اليومي", enCat:"On the Go"},
-  {id:5, need:"care", icon:"i-sterilize", price:189, old:null, tag:null, ar:"حقيبة تعقيم متنقلة", en:"Travel Sterilizer Pouch", arCat:"نظافة وتعقيم", enCat:"Care"},
-  {id:6, need:"formom", icon:"i-wrap", price:165, old:null, tag:null, ar:"لفة راحة للأم", en:"Mom Comfort Wrap", arCat:"لحظات الراحة", enCat:"For Mom"},
-];
+const products = Litli.catalog;
 
 function fmtPrice(amount){ return currentLang==='ar' ? `${amount} ر.س` : `SAR ${amount}`; }
 
@@ -203,24 +218,30 @@ const heroPhotos = { 1: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/4Rha
 
 function getCatKey(){
   const params = new URLSearchParams(window.location.search);
-  return params.get('cat') || 'feeding';
+  return params.get('cat') || 'all';
 }
 
 function render(){
   const key = getCatKey();
-  const cat = dict[currentLang].cats[key] || dict[currentLang].cats.feeding;
+  const cat = dict[currentLang].cats[key] || dict[currentLang].cats.all;
   document.getElementById('catTitle').textContent = cat.name;
   document.getElementById('catSub').textContent = cat.sub;
   document.getElementById('crumbCurrent').textContent = cat.name;
   document.getElementById('catIcon').innerHTML = `<use href="#${cat.icon}"/>`;
 
-  const items = products.filter(p => p.need === key);
+  const qv = (document.getElementById('q').value||'').trim().toLowerCase();
+  const items = products.filter(p => (key==='all' || p.need === key) && (!qv || p.ar.toLowerCase().includes(qv) || p.en.toLowerCase().includes(qv)));
+  renderChips(key); document.getElementById('count').textContent = items.length + ' ' + dict[currentLang].results;
+  document.getElementById('q').placeholder = dict[currentLang].search;
   const grid = document.getElementById('productGrid');
   const empty = document.getElementById('emptyState');
 
   if(items.length === 0){
     grid.style.display = 'none';
     empty.style.display = 'block';
+    const noRes = !!qv;
+    empty.querySelector('h2').textContent = noRes ? dict[currentLang].noresult : dict[currentLang]['empty.title'];
+    empty.querySelector('p').style.display = noRes ? 'none' : '';
   } else {
     grid.style.display = 'grid';
     empty.style.display = 'none';
@@ -242,8 +263,12 @@ function render(){
   }
 }
 
+function renderChips(key){
+  const order = ['all','feeding','sleep','onthego','care','formom','forhim','forher'];
+  document.getElementById('chips').innerHTML = order.map(k => `<a class="chip ${k===key?'on':''}" href="shop.html?cat=${k}">${dict[currentLang].cats[k].name}</a>`).join('');
+}
 function applyLang(lang){
-  currentLang = lang;
+  currentLang = lang; Litli.setLang(lang);
   const html = document.getElementById('htmlRoot');
   html.lang = lang; html.dir = lang==='ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el=>{
@@ -253,13 +278,15 @@ function applyLang(lang){
   document.querySelectorAll('[data-lang-opt]').forEach(el=>{
     el.classList.toggle('active', el.getAttribute('data-lang-opt') === lang);
   });
-  render();
+  render(); Litli.footer();
 }
 document.getElementById('langSwitch').addEventListener('click', ()=>{
   applyLang(currentLang === 'ar' ? 'en' : 'ar');
 });
 
-render();
+document.getElementById('q').addEventListener('input', render);
+if(location.hash === '#search'){ setTimeout(()=>document.getElementById('q').focus(), 50); }
+applyLang(currentLang);
 </script>
 </body>
 </html>

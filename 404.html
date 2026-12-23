@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Litli | الصفحة غير موجودة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Almarai:wght@300;400;700;800&family=Noto+Kufi+Arabic:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="litli-ui.css">
+<script src="litli-core.js"></script>
+<script src="litli-chrome.js"></script>
+</head>
+<body>
+<div id="litli-header"></div>
+<main class="wrap" id="app"></main>
+<footer class="lf" id="litli-footer"></footer>
+
+<script>
+LitliChrome.mount(); var L = Litli.L;
+document.getElementById('app').innerHTML = '<div class="card empty" style="max-width:560px;margin:30px auto"><h2>'+L('ما لقينا هذي الصفحة','We could not find this page')+'</h2><p>'+L('ربما تغيّر الرابط. ارجعي للرئيسية أو تصفّحي المتجر.','The link may have changed. Go home or browse the shop.')+'</p><a class="btn auto" href="index.html">'+L('الرئيسية','Home')+'</a> <a class="btn ghost auto" style="margin-top:18px" href="shop.html?cat=all">'+L('المتجر','Shop')+'</a></div>';
+Litli.footer();
+</script>
+
+</body>
+</html>

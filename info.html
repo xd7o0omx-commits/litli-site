@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Litli | معلومات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Almarai:wght@300;400;700;800&family=Noto+Kufi+Arabic:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="litli-ui.css">
+<script src="litli-core.js"></script>
+<script src="litli-chrome.js"></script>
+</head>
+<body>
+<div id="litli-header"></div>
+<main class="wrap" id="app"></main>
+<footer class="lf" id="litli-footer"></footer>
+
+<script>
+LitliChrome.mount();
+var L = Litli.L, app = document.getElementById('app'), en = Litli.getLang()==='en';
+var q = new URLSearchParams(location.search), P = q.get('p') || 'about';
+var DRAFT = '<div class="draft">'+L('مسودة تجريبية: يُراجع هذا النص ويُعتمد قبل الإطلاق الفعلي.','Draft for the demo: this text is reviewed and approved before the real launch.')+'</div>';
+
+var PAGES = {
+ about:{t:[ 'قصتنا','Our story' ], b:[
+  '<h2>ليش Litli؟</h2><p>Litli متجر سعودي صغير يختار لكِ منتجات الأم والطفل بعناية: عملية، ذكية، وآمنة، وصعب تلقينها بسهولة في السوق المحلي.</p><h2>كيف نختار منتجاتنا</h2><ul><li>نبدأ من مشكلة حقيقية في يومكِ (رضاعة، نوم، خروج، نظافة، راحتكِ أنتِ).</li><li>نتأكد من العمر المناسب، المواد، وما يحتويه الصندوق.</li><li>نفضّل منتجات قليلة ومجرّبة على آلاف الخيارات المكررة.</li></ul><h2>وعدنا</h2><p>معلومات واضحة، تتبّع للشحنة، وفريق يرد عليكِ إذا احتجتِ مساعدة — حتى لو كان الطلب يُجهَّز عند شريك آخر.</p>',
+  '<h2>Why Litli?</h2><p>Litli is a small Saudi shop that carefully picks practical, smart and safe mother-and-baby products that are hard to find locally.</p><h2>How we choose</h2><ul><li>We start from a real daily problem (feeding, sleep, going out, hygiene, your own comfort).</li><li>We check suitable age, materials and what is in the box.</li><li>We prefer few proven products over thousands of repeated ones.</li></ul><h2>Our promise</h2><p>Clear information, shipment tracking and a team that answers when you need help — even when a partner prepares the order.</p>' ]},
+ shipping:{t:['الشحن والتوصيل','Shipping & delivery'], draft:1, b:[
+  '<h2>مدة التوصيل</h2><p>تظهر المدة المتوقعة في صفحة كل منتج وفي السلة قبل الدفع. التقدير الحالي ٣–٥ أيام عمل داخل المملكة.</p><h2>التكلفة</h2><p>الشحن مجاني للطلبات من ٢٠٠ ر.س فأكثر، وإلا ٢٥ ر.س (قيم تجريبية).</p><h2>شحنات منفصلة</h2><p>قد يُجهَّز طلبكِ من أكثر من جهة، فيصلكِ على شحنتين أو أكثر. نعرض ذلك قبل التأكيد، ولكل شحنة رقم تتبّع.</p><h2>التأخير</h2><p>إذا تأخر الطلب عن الموعد المحدد يحق لكِ إلغاؤه واسترداد المبلغ كاملاً وفق نظام التجارة الإلكترونية.</p>',
+  '<h2>Delivery time</h2><p>The expected time shows on each product page and in the bag before payment. Current estimate: 3–5 business days within the Kingdom.</p><h2>Cost</h2><p>Free shipping on orders of SAR 200 and above, otherwise SAR 25 (demo values).</p><h2>Separate parcels</h2><p>Your order may be prepared by more than one partner and arrive in two or more parcels. We show this before confirming, each with its own tracking number.</p><h2>Delays</h2><p>If an order is late beyond the agreed date you may cancel it and get a full refund under the e-commerce law.</p>' ]},
+ returns:{t:['الاسترجاع والاستبدال','Returns & exchanges'], draft:1, b:[
+  '<h2>مهلة الاسترجاع</h2><p>يحق لكِ إرجاع المنتج غير المستخدم خلال ٧ أيام من استلامه، وفق نظام التجارة الإلكترونية.</p><h2>المنتجات المعيبة أو الخاطئة</h2><p>إذا وصلكِ منتج تالف أو غير الذي طلبتِه، تواصلي معنا خلال ٤٨ ساعة مع صورة، ونتكفّل بالاستبدال أو الاسترداد.</p><h2>الاسترداد</h2><p>يُعاد المبلغ بنفس وسيلة الدفع خلال ١٥ يوماً من وصول المرتجع.</p><h2>استثناءات قد تنطبق</h2><p>بعض منتجات النظافة والرضاعة بعد فتح عبوتها لأسباب صحية — يُحدَّد ويُعلن لكل منتج في صفحته.</p>',
+  '<h2>Return window</h2><p>You may return an unused product within 7 days of receiving it, per the e-commerce law.</p><h2>Damaged or wrong items</h2><p>If you receive a damaged or incorrect item, contact us within 48 hours with a photo and we will replace or refund it.</p><h2>Refunds</h2><p>Refunded to the original payment method within 15 days of the return arriving.</p><h2>Possible exceptions</h2><p>Some hygiene and feeding items once opened, for health reasons — stated on each product page.</p>' ]},
+ privacy:{t:['الخصوصية','Privacy'], draft:1, b:[
+  '<h2>ما نجمعه</h2><p>الاسم، الجوال، البريد، وعنوان التوصيل — فقط لتنفيذ طلبكِ وخدمتكِ بعده.</p><h2>مع من نشاركه</h2><p>نشارك بيانات التوصيل اللازمة مع المورّد وشركة الشحن لتوصيل طلبكِ، ولا نبيعها.</p><h2>الدفع</h2><p>لا نخزّن بيانات البطاقات؛ تُعالج عبر بوابة دفع مرخّصة.</p><h2>حقوقكِ</h2><p>يمكنكِ طلب تعديل بياناتكِ أو حذفها عبر support@litli.store.</p>',
+  '<h2>What we collect</h2><p>Name, mobile, email and delivery address — only to fulfil and support your order.</p><h2>Who we share it with</h2><p>We share the delivery details needed with the supplier and carrier to deliver your order. We never sell it.</p><h2>Payment</h2><p>We do not store card details; payments are processed by a licensed gateway.</p><h2>Your rights</h2><p>Ask to correct or delete your data at support@litli.store.</p>' ]},
+ terms:{t:['الشروط والأحكام','Terms & conditions'], draft:1, b:[
+  '<h2>عن المتجر</h2><p>Litli متجر إلكتروني يعرض منتجات الأم والطفل ويبيعها داخل المملكة العربية السعودية.</p><h2>الأسعار</h2><p>بالريال السعودي وشاملة ضريبة القيمة المضافة. نحتفظ بحق تصحيح أي خطأ ظاهر في السعر قبل تأكيد الطلب.</p><h2>الطلبات</h2><p>يُعتبر الطلب مؤكداً بعد نجاح الدفع وإرسال رسالة التأكيد.</p><h2>الاسترجاع والشحن</h2><p>تسري سياستا الشحن والاسترجاع المنشورتان في الموقع.</p>',
+  '<h2>About the shop</h2><p>Litli is an online shop offering mother-and-baby products sold within Saudi Arabia.</p><h2>Prices</h2><p>In Saudi riyals, VAT included. We may correct an obvious price error before an order is confirmed.</p><h2>Orders</h2><p>An order is confirmed once payment succeeds and a confirmation message is sent.</p><h2>Shipping & returns</h2><p>The published shipping and returns policies apply.</p>' ]},
+ safety:{t:['السلامة والجودة','Safety & quality'], draft:1, b:[
+  '<h2>معايير اختيار المنتج</h2><ul><li>مواد آمنة للأطفال وخالية من BPA عند الاقتضاء.</li><li>مطابقة المنتج للمتطلبات السعودية المعمول بها للمنتجات التي تنطبق عليها.</li><li>طلب شهادات المطابقة من المورّد قبل اعتماد المنتج.</li><li>اختبار عينة فعلية قبل عرضه للبيع.</li></ul><p>تظهر معلومات السلامة في صفحة كل منتج.</p>',
+  '<h2>Product selection standards</h2><ul><li>Child-safe materials, BPA-free where relevant.</li><li>Conformity with the applicable Saudi requirements for products they cover.</li><li>Conformity certificates requested from the supplier before approval.</li><li>A real sample tested before listing.</li></ul><p>Safety information appears on each product page.</p>' ]},
+ faq:{t:['الأسئلة الشائعة','FAQ'], faq:1, b:[
+  [['كم يستغرق التوصيل؟','حالياً ٣–٥ أيام عمل داخل المملكة، وتظهر المدة الدقيقة في صفحة المنتج.'],['هل أقدر أرجع المنتج؟','نعم، خلال ٧ أيام من الاستلام للمنتج غير المستخدم. التفاصيل في صفحة الاسترجاع.'],['كيف أتتبع طلبي؟','من صفحة تتبّع الطلب بإدخال رقم الطلب ورقم الجوال.'],['هل الدفع آمن؟','نعم، يتم عبر بوابة دفع مرخّصة ولا نخزّن بيانات البطاقة.'],['ليش وصلني الطلب على شحنتين؟','بعض المنتجات تُجهَّز من جهات مختلفة، ولكل شحنة رقم تتبّع.'],['كيف أتواصل معكم؟','عبر support@litli.store أو واتساب (سيُفعَّل قريباً).']],
+  [['How long does delivery take?','Currently 3–5 business days within the Kingdom; the exact time shows on the product page.'],['Can I return a product?','Yes, within 7 days of receipt if unused. Details are on the returns page.'],['How do I track my order?','Use the Track order page with your order number and mobile.'],['Is payment safe?','Yes, via a licensed gateway; we never store card details.'],['Why did my order arrive in two parcels?','Some products are prepared by different partners; each parcel has its own tracking number.'],['How do I reach you?','At support@litli.store or WhatsApp (coming soon).']] ]},
+ contact:{t:['تواصلي معنا','Contact us'], b:[
+  '<h2>البريد</h2><p>الاستفسارات العامة: <a href="mailto:hello@litli.store" style="text-decoration:underline">hello@litli.store</a><br>الطلبات: <a href="mailto:orders@litli.store" style="text-decoration:underline">orders@litli.store</a><br>الدعم: <a href="mailto:support@litli.store" style="text-decoration:underline">support@litli.store</a></p><h2>واتساب</h2><p>قريباً — سيُضاف رقم واتساب الخدمة هنا.</p><h2>أوقات الرد</h2><p>نرد خلال يوم عمل واحد.</p>',
+  '<h2>Email</h2><p>General: <a href="mailto:hello@litli.store" style="text-decoration:underline">hello@litli.store</a><br>Orders: <a href="mailto:orders@litli.store" style="text-decoration:underline">orders@litli.store</a><br>Support: <a href="mailto:support@litli.store" style="text-decoration:underline">support@litli.store</a></p><h2>WhatsApp</h2><p>Coming soon — the service number will be added here.</p><h2>Response time</h2><p>We reply within one business day.</p>' ]}
+};
+
+var STAGES = [['new','تم استلام الطلب','Order received'],['paid','تم تأكيد الدفع','Payment confirmed'],['sent','أُرسل للمورّد','Sent to supplier'],['accepted','قبله المورّد','Accepted by supplier'],['preparing','قيد التجهيز','Being prepared'],['shipped','تم الشحن','Shipped'],['delivered','تم التوصيل','Delivered']];
+function stageIx(s){ for(var i=0;i<STAGES.length;i++) if(STAGES[i][0]===s) return i; return 0; }
+
+function trackView(){
+  var oid = q.get('order')||'', ph = q.get('phone')||'', found = null;
+  if(oid){ found = Litli.getOrders().filter(function(o){ return o.order_id.toLowerCase()===oid.trim().toLowerCase() && o.customer.phone===ph.trim(); })[0]; }
+  var h = '<div class="card" style="max-width:640px"><form id="tf" novalidate><div class="row2"><div class="field"><label>'+L('رقم الطلب','Order number')+'</label><input id="to" dir="ltr" placeholder="LT-DEMO-123456" value="'+(oid.replace(/"/g,''))+'"></div><div class="field"><label>'+L('رقم الجوال','Mobile')+'</label><input id="tp" dir="ltr" placeholder="05xxxxxxxx" value="'+(ph.replace(/"/g,''))+'"></div></div><button class="btn" type="submit">'+L('تتبّع','Track')+'</button></form>';
+  if(oid && !found) h += '<p style="color:var(--err);font-size:13.5px;margin-top:14px">'+L('ما لقينا طلب بهذه البيانات. الطلبات التجريبية تُحفظ في هذا المتصفح فقط.','No order found with these details. Demo orders are stored in this browser only.')+'</p>';
+  if(found){
+    var cur = stageIx(found.status);
+    h += '<h3 style="margin:22px 0 4px;font-size:16px">'+L('حالة الطلب','Order status')+' — <span dir="ltr">'+found.order_id+'</span></h3><div class="stepper">'+
+      STAGES.map(function(s,i){ return '<div class="step '+(i<cur?'done':(i===cur?'now':''))+'"><div class="dot">'+(i<cur?'✓':'')+'</div><div><b>'+L(s[1],s[2])+'</b></div></div>'; }).join('')+'</div>';
+    if(cur < STAGES.length-1) h += '<button class="btn ghost" id="adv" style="margin-top:6px">'+L('تجربة: انقلي الطلب للمرحلة التالية','Demo: advance to next stage')+'</button><div class="note">'+L('هذا الزر للعرض فقط. في النسخة الحقيقية تتغير الحالة تلقائياً من المورّد وشركة الشحن.','This button is for the demo only. In the live version the status updates automatically from the supplier and carrier.')+'</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function render(){
+  var pg = PAGES[P] || (P==='track'?null:PAGES.about), title = P==='track' ? [ 'تتبّع الطلب','Track order' ] : pg.t;
+  var body;
+  if(P==='track') body = trackView();
+  else if(pg.faq) body = '<div class="prose faq">'+pg.b[en?1:0].map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';}).join('')+'</div>';
+  else body = '<div class="prose">'+(pg.draft?DRAFT:'')+pg.b[en?1:0]+'</div>';
+  var nav = [['about','قصتنا','Our story'],['faq','الأسئلة','FAQ'],['shipping','الشحن','Shipping'],['returns','الاسترجاع','Returns'],['track','تتبّع الطلب','Track'],['contact','تواصل','Contact']];
+  app.innerHTML = '<div class="crumb"><a href="index.html">'+L('الرئيسية','Home')+'</a><span>/</span><span>'+L(title[0],title[1])+'</span></div>'+
+    '<h1 class="pt">'+L(title[0],title[1])+'</h1><p class="sub"></p>'+
+    '<div class="tabs" style="max-width:100%;overflow-x:auto">'+nav.map(function(n){ return '<button class="'+(P===n[0]?'on':'')+'" onclick="location.href=\'info.html?p='+n[0]+'\'">'+L(n[1],n[2])+'</button>'; }).join('')+'</div>'+body;
+  document.title = 'Litli | '+L(title[0],title[1]);
+  Litli.footer();
+  var tf = document.getElementById('tf');
+  if(tf) tf.addEventListener('submit', function(e){ e.preventDefault(); location.href = 'info.html?p=track&order='+encodeURIComponent(document.getElementById('to').value.trim())+'&phone='+encodeURIComponent(document.getElementById('tp').value.trim()); });
+  var adv = document.getElementById('adv');
+  if(adv) adv.addEventListener('click', function(){
+    var o = Litli.getOrders().filter(function(x){ return x.order_id===q.get('order'); })[0]; if(!o) return;
+    var n = STAGES[Math.min(STAGES.length-1, stageIx(o.status)+1)][0]; o.status = n; o.history.push({at:new Date().toISOString(), status:n}); Litli.updateOrder(o); render();
+  });
+}
+render();
+</script>
+
+</body>
+</html>

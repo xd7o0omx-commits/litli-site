@@ -183,6 +183,12 @@
   @media(max-width:900px){.toast{bottom:88px;}}
 
   footer{background:transparent;border-top:1px solid rgba(0,0,0,.07);padding:26px 24px;text-align:center;color:var(--brown);font-size:12.5px;font-weight:300;}
+footer.lf{background:var(--cream);margin-top:30px;padding:36px 22px 22px;}
+.lf-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+@media(max-width:700px){.lf-grid{grid-template-columns:repeat(2,1fr);}}
+.lf-grid h5{font-size:13px;margin-bottom:10px;font-weight:700;} .lf-grid a{display:block;font-size:13.5px;color:var(--brown);padding:3px 0;} .lf-grid a:hover{color:var(--clay);}
+.lf-bot{max-width:1100px;margin:22px auto 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--brown);text-align:center;}
+
 </style>
 </head>
 <body>
@@ -220,11 +226,11 @@
     </a>
     <div class="nav-actions">
       <button class="nav-icon-btn glass" onclick="alert('')" style="display:none"></button>
-      <button class="nav-icon-btn glass" id="wishNav">
+      <button class="nav-icon-btn glass" id="wishNav" aria-label="Wishlist">
         <svg class="icon"><use href="#i-heart"/></svg>
         <span class="badge" id="wishBadge" style="display:none">0</span>
       </button>
-      <button class="nav-icon-btn glass">
+      <button class="nav-icon-btn glass" id="cartNav" aria-label="Bag">
         <svg class="icon"><use href="#i-cart"/></svg>
         <span class="badge" id="cartBadge" style="display:none">0</span>
       </button>
@@ -324,9 +330,10 @@
   <button class="add-bag" onclick="addToBag(this)" data-i18n="btn.add">أضيفي إلى السلة</button>
 </div>
 
-<footer><span data-i18n="footer.rights">© ٢٠٢٦ Litli. جميع الحقوق محفوظة.</span></footer>
+<footer class="lf" id="litli-footer"></footer>
 <div class="toast" id="toast"></div>
 
+<script src="litli-core.js"></script>
 <script>
 /* ================= i18n ================= */
 const dict = {
@@ -361,14 +368,15 @@ const dict = {
     "spec.material":"Material","spec.age":"Age range","spec.dims":"Dimensions","spec.weight":"Weight","spec.brand":"Brand","spec.sku":"SKU"
   }
 };
-let lang = 'ar';
+let lang = Litli.getLang();
 const t = k => dict[lang][k];
 
 /* ================= product data (demo) ================= */
 const catNames = {
   feeding:{ar:"الرضاعة والأكل",en:"Feeding"}, sleep:{ar:"النوم",en:"Sleep"},
   onthego:{ar:"الخروج والتنقل",en:"On the Go"}, care:{ar:"النظافة والعناية",en:"Care & Hygiene"},
-  formom:{ar:"لراحتك",en:"For Mom"}
+  formom:{ar:"لراحتك",en:"For Mom"},
+  forhim:{ar:"له",en:"For Him"}, forher:{ar:"لها",en:"For Her"}
 };
 
 const products = [
@@ -492,7 +500,13 @@ const products = [
   box:{ar:["اللفة","كيس قماشي للحفظ"],en:["The wrap","Cotton storage bag"]},
   care:{ar:"غسيل بارد على دورة لطيفة. تجنبي المجفف الحار.",
         en:"Cold wash on a gentle cycle. Avoid hot tumble drying."}
- }
+ },
+ {"id": 7, "need": "sleep", "icon": "i-wrap", "price": 99, "old": null, "rating": 4.7, "reviews": 88, "tag": {"ar": "جديد", "en": "New"}, "ar": "بطانية لف قطنية", "en": "Cotton Swaddle Blanket", "brand": "Litli Select", "sku": "LT-SL-002", "colors": [{"h": "#EFE1D6", "ar": "كريمي", "en": "Cream"}, {"h": "#BFE1E8", "ar": "سماوي", "en": "Sky"}, {"h": "#F3D0D6", "ar": "وردي", "en": "Pink"}], "sizes": [{"ar": "حديث الولادة", "en": "Newborn"}, {"ar": "٣–٦ أشهر", "en": "3–6 months"}], "delivery": {"ar": "٣ – ٥ أيام عمل", "en": "3 – 5 business days"}, "multiParcel": false, "returnable": true, "safety": {"ar": "قطن ناعم · مناسب للبشرة الحساسة", "en": "Soft cotton · gentle on sensitive skin"}, "desc": {"ar": "بطانية لف خفيفة تتنفس، تعطي المولود إحساس الاحتواء وتسهّل عليكِ ترتيب النوم.", "en": "A light, breathable swaddle that gives baby a snug feel and makes bedtime easier."}, "why": {"ar": ["قطن يتنفس ومريح طوال الليل", "حجم مناسب للف الآمن", "تُغسل وتحافظ على نعومتها"], "en": ["Breathable cotton, comfortable all night", "Generous size for a secure wrap", "Washes well and stays soft"]}, "specs": [{"k": "spec.material", "ar": "قطن ١٠٠٪", "en": "100% cotton"}, {"k": "spec.age", "ar": "من الولادة", "en": "From birth"}, {"k": "spec.dims", "ar": "١٢٠ × ١٢٠ سم", "en": "120 × 120 cm"}, {"k": "spec.weight", "ar": "١٨٠ جم", "en": "180 g"}], "box": {"ar": ["بطانية لف", "دليل اللف"], "en": ["Swaddle blanket", "Wrapping guide"]}, "care": {"ar": "غسيل لطيف بماء فاتر. لا تستخدمي المبيّض.", "en": "Gentle wash in lukewarm water. No bleach."}},
+ {"id": 8, "need": "onthego", "icon": "i-bag", "price": 89, "old": null, "rating": 4.5, "reviews": 41, "tag": null, "ar": "مظلة عربة قابلة للطي", "en": "Stroller Sun Shade", "brand": "Litli Select", "sku": "LT-OG-002", "colors": [{"h": "#2B2E2D", "ar": "فحمي", "en": "Charcoal"}, {"h": "#D7C4A8", "ar": "رملي", "en": "Sand"}], "sizes": [{"ar": "مقاس موحّد", "en": "Universal"}], "delivery": {"ar": "٣ – ٥ أيام عمل", "en": "3 – 5 business days"}, "multiParcel": false, "returnable": true, "safety": {"ar": "حماية من الشمس · قماش خفيف", "en": "Sun protection · lightweight fabric"}, "desc": {"ar": "مظلة تركّب على أغلب العربات وتنطوي بسهولة داخل الشنطة، لخروج مريح تحت الشمس.", "en": "A shade that fits most strollers and folds into your bag, for easier days out in the sun."}, "why": {"ar": ["تركيب سريع بدون أدوات", "تنطوي بحجم صغير", "تغطية واسعة للرأس والجسم"], "en": ["Quick fit, no tools", "Folds down small", "Wide coverage for head and body"]}, "specs": [{"k": "spec.material", "ar": "بوليستر مقاوم للأشعة", "en": "UV-resistant polyester"}, {"k": "spec.age", "ar": "للعربات الشائعة", "en": "Fits most strollers"}, {"k": "spec.dims", "ar": "٧٠ × ٥٠ سم", "en": "70 × 50 cm"}, {"k": "spec.weight", "ar": "٢٤٠ جم", "en": "240 g"}], "box": {"ar": ["المظلة", "كيس حفظ"], "en": ["Sun shade", "Carry pouch"]}, "care": {"ar": "تُمسح بقطعة مبللة. لا تُغسل بالغسالة.", "en": "Wipe with a damp cloth. Do not machine wash."}},
+ {"id": 9, "need": "care", "icon": "i-bottle", "price": 59, "old": 69, "rating": 4.6, "reviews": 57, "tag": {"ar": "عرض", "en": "Offer"}, "ar": "طقم فرش تنظيف الرضّاعات", "en": "Bottle Cleaning Brush Set", "brand": "Litli Select", "sku": "LT-CR-002", "colors": [{"h": "#EFE1D6", "ar": "كريمي", "en": "Cream"}, {"h": "#BFE1E8", "ar": "سماوي", "en": "Sky"}], "sizes": [{"ar": "٣ قطع", "en": "3 pcs"}, {"ar": "٥ قطع", "en": "5 pcs"}], "delivery": {"ar": "٢ – ٤ أيام عمل", "en": "2 – 4 business days"}, "multiParcel": false, "returnable": true, "safety": {"ar": "خالٍ من BPA", "en": "BPA-free"}, "desc": {"ar": "فرش بأحجام مختلفة تصل لكل زاوية في الرضّاعة والحلمة وقطع الشفّاط.", "en": "Brushes in different sizes that reach every corner of bottles, teats and pump parts."}, "why": {"ar": ["أحجام لكل قطعة", "شعيرات ناعمة لا تخدش", "مقبض مريح مضاد للانزلاق"], "en": ["A size for every part", "Soft bristles that don't scratch", "Comfortable non-slip handle"]}, "specs": [{"k": "spec.material", "ar": "سيليكون + نايلون", "en": "Silicone + nylon"}, {"k": "spec.age", "ar": "للأم", "en": "For mom"}, {"k": "spec.dims", "ar": "حتى ٢٥ سم", "en": "Up to 25 cm"}, {"k": "spec.weight", "ar": "١٢٠ جم", "en": "120 g"}], "box": {"ar": ["فرش متعددة الأحجام", "حامل تجفيف"], "en": ["Assorted brushes", "Drying holder"]}, "care": {"ar": "تُشطف بعد الاستخدام وتُترك لتجف. آمنة بالغسالة.", "en": "Rinse after use and air dry. Dishwasher safe."}},
+ {"id": 10, "need": "formom", "icon": "i-wrap", "price": 179, "old": null, "rating": 4.8, "reviews": 73, "tag": null, "ar": "وسادة رضاعة مريحة", "en": "Nursing Pillow", "brand": "Litli Select", "sku": "LT-FM-002", "colors": [{"h": "#EFE1D6", "ar": "كريمي", "en": "Cream"}, {"h": "#385149", "ar": "زيتي", "en": "Olive"}], "sizes": [{"ar": "مقاس موحّد", "en": "Standard"}], "delivery": {"ar": "٣ – ٥ أيام عمل", "en": "3 – 5 business days"}, "multiParcel": true, "returnable": true, "safety": {"ar": "غطاء قابل للغسل", "en": "Washable cover"}, "desc": {"ar": "وسادة تدعم ظهركِ وذراعيكِ أثناء الرضاعة، ويمكن استخدامها أيضاً لإسناد الطفل وهو جالس.", "en": "A pillow that supports your back and arms while feeding, also useful to prop baby when sitting."}, "why": {"ar": ["تخفف الضغط على الظهر والكتفين", "غطاء يُفك ويُغسل", "شكل منحني يثبّت وضعية الرضاعة"], "en": ["Eases pressure on back and shoulders", "Removable, washable cover", "Curved shape holds the feeding position"]}, "specs": [{"k": "spec.material", "ar": "قطن + حشوة ألياف", "en": "Cotton + fibre fill"}, {"k": "spec.age", "ar": "للأم — كل المراحل", "en": "For mom — all stages"}, {"k": "spec.dims", "ar": "٥٠ × ٤٥ سم", "en": "50 × 45 cm"}, {"k": "spec.weight", "ar": "٧٠٠ جم", "en": "700 g"}], "box": {"ar": ["الوسادة", "غطاء إضافي"], "en": ["The pillow", "Spare cover"]}, "care": {"ar": "الغطاء يُغسل بالغسالة. الحشوة تُنظف موضعياً.", "en": "Cover is machine washable. Spot-clean the filling."}},
+ {"id": 11, "need": "forhim", "icon": "i-pacifier", "price": 129, "old": null, "rating": 4.6, "reviews": 35, "tag": null, "ar": "طقم قطني لصغيرك", "en": "Cotton Baby Set (Boy)", "brand": "Litli Select", "sku": "LT-HM-001", "colors": [{"h": "#BFE1E8", "ar": "سماوي", "en": "Sky"}, {"h": "#EFE1D6", "ar": "كريمي", "en": "Cream"}], "sizes": [{"ar": "٠–٣ أشهر", "en": "0–3 m"}, {"ar": "٣–٦ أشهر", "en": "3–6 m"}, {"ar": "٦–١٢ شهر", "en": "6–12 m"}], "delivery": {"ar": "٣ – ٥ أيام عمل", "en": "3 – 5 business days"}, "multiParcel": false, "returnable": true, "safety": {"ar": "قطن ناعم · أزرار آمنة", "en": "Soft cotton · safe fastenings"}, "desc": {"ar": "طقم من قطعتين بقماش ناعم ومريح لليوم كله، مع فتحات تسهّل تغيير الحفاض.", "en": "A soft two-piece set that's comfortable all day, with easy diaper-change openings."}, "why": {"ar": ["قماش قطني ناعم على البشرة", "فتحات تسهّل التغيير", "يحافظ على شكله بعد الغسيل"], "en": ["Soft cotton on the skin", "Openings for quick changes", "Keeps its shape after washing"]}, "specs": [{"k": "spec.material", "ar": "قطن ٩٥٪ · إيلاستين ٥٪", "en": "95% cotton · 5% elastane"}, {"k": "spec.age", "ar": "حسب المقاس", "en": "By size"}, {"k": "spec.dims", "ar": "حسب المقاس", "en": "Per size"}, {"k": "spec.weight", "ar": "٢٢٠ جم", "en": "220 g"}], "box": {"ar": ["قطعتان"], "en": ["Two pieces"]}, "care": {"ar": "غسيل بارد على دورة لطيفة.", "en": "Cold wash on a gentle cycle."}},
+ {"id": 12, "need": "forher", "icon": "i-pacifier", "price": 129, "old": null, "rating": 4.7, "reviews": 39, "tag": null, "ar": "طقم قطني لصغيرتك", "en": "Cotton Baby Set (Girl)", "brand": "Litli Select", "sku": "LT-HR-001", "colors": [{"h": "#F3D0D6", "ar": "وردي", "en": "Pink"}, {"h": "#EFE1D6", "ar": "كريمي", "en": "Cream"}], "sizes": [{"ar": "٠–٣ أشهر", "en": "0–3 m"}, {"ar": "٣–٦ أشهر", "en": "3–6 m"}, {"ar": "٦–١٢ شهر", "en": "6–12 m"}], "delivery": {"ar": "٣ – ٥ أيام عمل", "en": "3 – 5 business days"}, "multiParcel": false, "returnable": true, "safety": {"ar": "قطن ناعم · أزرار آمنة", "en": "Soft cotton · safe fastenings"}, "desc": {"ar": "طقم من قطعتين بقماش ناعم ومريح لليوم كله، مع فتحات تسهّل تغيير الحفاض.", "en": "A soft two-piece set that's comfortable all day, with easy diaper-change openings."}, "why": {"ar": ["قماش قطني ناعم على البشرة", "فتحات تسهّل التغيير", "يحافظ على شكله بعد الغسيل"], "en": ["Soft cotton on the skin", "Openings for quick changes", "Keeps its shape after washing"]}, "specs": [{"k": "spec.material", "ar": "قطن ٩٥٪ · إيلاستين ٥٪", "en": "95% cotton · 5% elastane"}, {"k": "spec.age", "ar": "حسب المقاس", "en": "By size"}, {"k": "spec.dims", "ar": "حسب المقاس", "en": "Per size"}, {"k": "spec.weight", "ar": "٢٢٠ جم", "en": "220 g"}], "box": {"ar": ["قطعتان"], "en": ["Two pieces"]}, "care": {"ar": "غسيل بارد على دورة لطيفة.", "en": "Cold wash on a gentle cycle."}}
 ];
 
 /* fallback gradients for products without real photos yet */
@@ -526,13 +540,11 @@ const money = n => lang==='ar' ? `${n} ر.س` : `SAR ${n}`;
 
 /* ================= storage ================= */
 async function loadState(){
-  try{ const r = await window.storage.get('litli-cart'); cart = r ? JSON.parse(r.value) : []; }catch(e){ cart=[]; }
-  try{ const r = await window.storage.get('litli-wishlist'); wishlist = r ? JSON.parse(r.value) : []; }catch(e){ wishlist=[]; }
-  badges();
-  wishUI();
+  cart = Litli.getCart(); wishlist = Litli.getWish();
+  badges(); wishUI();
 }
-async function saveCart(){ try{ await window.storage.set('litli-cart', JSON.stringify(cart)); }catch(e){} }
-async function saveWish(){ try{ await window.storage.set('litli-wishlist', JSON.stringify(wishlist)); }catch(e){} }
+async function saveCart(){ Litli.setCart(cart); }
+async function saveWish(){ Litli.setWish(wishlist); }
 
 function badges(){
   const c = cart.reduce((s,i)=>s+i.qty,0);
@@ -644,7 +656,7 @@ function render(){
     </div>`).join('');
 
   // related
-  const rel = products.filter(x=>x.id!==P.id).slice(0,4);
+  const rel = products.filter(x=>x.id!==P.id).sort((a,b)=>(b.need===P.need)-(a.need===P.need)).slice(0,4);
   document.getElementById('relatedGrid').innerHTML = rel.map(r=>`
     <div class="card" onclick="location.href='product.html?id=${r.id}'">
       <div class="card-media">${ shotsFor(r)
@@ -667,17 +679,16 @@ function changeQty(d){ qty = Math.max(1, qty+d); document.getElementById('qtyVal
 
 function addToBag(btn){
   const key = `${P.id}-${colorIdx}-${sizeIdx}`;
-  const ex = cart.find(i=>i.key===key);
-  if(ex) ex.qty += qty;
-  else cart.push({key, id:P.id, ar:P.ar, en:P.en, icon:P.icon, price:P.price, qty});
-  saveCart(); badges();
+  const variant = [P.colors[colorIdx] && P.colors[colorIdx][lang], P.sizes[sizeIdx] && P.sizes[sizeIdx][lang]].filter(Boolean).join(' · ');
+  Litli.addToCart(P.id, qty, variant, key);
+  cart = Litli.getCart(); badges();
   toast(t('toast.add'));
-  const orig = btn.textContent;
   btn.textContent = t('btn.added'); btn.classList.add('added');
   setTimeout(()=>{ btn.textContent = t('btn.add'); btn.classList.remove('added'); }, 1200);
 }
 
 function toggleWish(){
+  wishlist = Litli.getWish();
   const i = wishlist.indexOf(P.id);
   if(i>-1){ wishlist.splice(i,1); toast(t('toast.wish.rm')); }
   else { wishlist.push(P.id); toast(t('toast.wish.add')); }
@@ -696,7 +707,7 @@ function toast(msg){
 
 /* ================= language ================= */
 function applyLang(l){
-  lang = l;
+  lang = l; Litli.setLang(l);
   const root = document.getElementById('htmlRoot');
   root.lang = l; root.dir = l==='ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el=>{
@@ -706,13 +717,14 @@ function applyLang(l){
   document.querySelectorAll('[data-lang-opt]').forEach(el=>{
     el.classList.toggle('active', el.getAttribute('data-lang-opt')===l);
   });
-  render();
+  render(); Litli.footer();
 }
 document.getElementById('langSwitch').addEventListener('click', ()=> applyLang(lang==='ar'?'en':'ar'));
-document.getElementById('wishNav').addEventListener('click', ()=> location.href='index.html');
+document.getElementById('wishNav').addEventListener('click', ()=> location.href='cart.html?tab=wish');
+document.getElementById('cartNav').addEventListener('click', ()=> location.href='cart.html');
 
 /* init */
-render();
+applyLang(lang);
 loadState();
 </script>
 </body>
